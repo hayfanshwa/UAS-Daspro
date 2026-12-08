@@ -1,0 +1,227 @@
+#include "task.h"
+#include <iostream>
+#include <algorithm>
+#include <cctype>
+
+using namespace std;
+
+static string hurufKecil(string teks) {
+    transform(teks.begin(), teks.end(), teks.begin(),
+              [](unsigned char c) { return static_cast<char>(tolower(c)); });
+    return teks;
+}
+
+bool tambahTugas(const Task& tugasBaru, vector<Task>& daftarTugas) {
+    if (tugasBaru.namaTugas.empty() || tugasBaru.kodeMataKuliah.empty()
+        || tugasBaru.deadline.empty()) {
+        return false;
+    }
+
+    for (const Task& tugas : daftarTugas) {
+        if (tugas.idTugas == tugasBaru.idTugas) return false;
+    }
+
+    daftarTugas.push_back(tugasBaru);
+    return true;
+}
+
+void tampilkanTugas(const vector<Task>& daftarTugas) {
+    for (const Task& tugas : daftarTugas) {
+        cout << tugas.idTugas << " | " << tugas.namaTugas << " | "
+             << tugas.kodeMataKuliah << " | " << tugas.deadline << " | "
+             << tugas.prioritas << " | " << tugas.status << endl;
+    }
+}
+
+bool editTugas(vector<Task>& daftarTugas, int idTugas, const Task& dataBaru) {
+    for (Task& tugas : daftarTugas) {
+        if (tugas.idTugas == idTugas) {
+            tugas.namaTugas = dataBaru.namaTugas;
+            tugas.kodeMataKuliah = dataBaru.kodeMataKuliah;
+            tugas.deskripsi = dataBaru.deskripsi;
+            tugas.deadline = dataBaru.deadline;
+            tugas.prioritas = dataBaru.prioritas;
+            tugas.status = dataBaru.status;
+            return true;
+        }
+    }
+    return false;
+}
+
+bool hapusTugas(vector<Task>& daftarTugas, int idTugas) {
+    for (auto it = daftarTugas.begin(); it != daftarTugas.end(); ++it) {
+        if (it->idTugas == idTugas) {
+            daftarTugas.erase(it);
+            return true;
+        }
+    }
+    return false;
+}
+
+vector<Task> cariTugas(const vector<Task>& daftarTugas, const string& kataKunci) {
+    vector<Task> hasil;
+    string kunci = hurufKecil(kataKunci);
+
+    for (const Task& tugas : daftarTugas) {
+        if (hurufKecil(tugas.namaTugas).find(kunci) != string::npos ||
+            hurufKecil(tugas.kodeMataKuliah).find(kunci) != string::npos) {
+            hasil.push_back(tugas);
+        }
+    }
+    return hasil;
+}
+
+vector<Task> filterTugas(const vector<Task>& daftarTugas, const string& kriteria) {
+    vector<Task> hasil;
+
+    // Kriteria dapat berupa status, "Prioritas 1", "Prioritas 2", atau "Prioritas 3".
+    for (const Task& tugas : daftarTugas) {
+        if (kriteria == "Semua" || kriteria.empty()) {
+            hasil.push_back(tugas);
+        } else if (kriteria == tugas.status) {
+            hasil.push_back(tugas);
+        } else if (kriteria == "Prioritas 1" && tugas.prioritas == 1) {
+            hasil.push_back(tugas);
+        } else if (kriteria == "Prioritas 2" && tugas.prioritas == 2) {
+            hasil.push_back(tugas);
+        } else if (kriteria == "Prioritas 3" && tugas.prioritas == 3) {
+            hasil.push_back(tugas);
+        }
+    }
+    return hasil;
+}
+
+bool updateStatus(vector<Task>& daftarTugas, int idTugas, const string& statusBaru) {
+    if (statusBaru != "Belum Dikerjakan" &&
+        statusBaru != "Sedang Dikerjakan" &&
+        statusBaru != "Selesai") {
+        return false;
+    }
+
+    for (Task& tugas : daftarTugas) {
+        if (tugas.idTugas == idTugas) {
+            tugas.status = statusBaru;
+            return true;
+        }
+    }
+    return false;
+}
+
+void urutkanTugas(vector<Task>& daftarTugas, int pilihan) {
+    if (pilihan == 1) {
+        sort(daftarTugas.begin(), daftarTugas.end(),
+             [](const Task& a, const Task& b) {
+                 return a.deadline < b.deadline;
+             });
+    } else if (pilihan == 2) {
+        sort(daftarTugas.begin(), daftarTugas.end(),
+             [](const Task& a, const Task& b) {
+                 if (a.prioritas == b.prioritas)
+                     return a.deadline < b.deadline;
+                 return a.prioritas < b.prioritas;
+             });
+    }
+}
+
+void hitungRingkasan(const vector<Task>& daftarTugas) {
+    int belum = 0, proses = 0, selesai = 0;
+
+    for (const Task& tugas : daftarTugas) {
+        if (tugas.status == "Belum Dikerjakan") belum++;
+        else if (tugas.status == "Sedang Dikerjakan") proses++;
+        else if (tugas.status == "Selesai") selesai++;
+    }
+
+    cout << "Total: " << daftarTugas.size()
+         << " | Belum: " << belum
+         << " | Sedang: " << proses
+         << " | Selesai: " << selesai << endl;
+}
+
+
+#include <fstream>
+#include <sstream>
+#include <iomanip>
+
+// Membungkus nilai CSV agar koma dan tanda kutip tetap aman disimpan.
+static string amankanCSV(const string& nilai) {
+    string hasil = "\"";
+    for (char c : nilai) {
+        if (c == '"') hasil += "\"\"";
+        else hasil += c;
+    }
+    hasil += "\"";
+    return hasil;
+}
+
+static vector<string> pecahCSV(const string& baris) {
+    vector<string> hasil;
+    string nilai;
+    bool dalamKutip = false;
+
+    for (size_t i = 0; i < baris.size(); i++) {
+        char c = baris[i];
+        if (c == '"') {
+            if (dalamKutip && i + 1 < baris.size() && baris[i + 1] == '"') {
+                nilai += '"';
+                i++;
+            } else {
+                dalamKutip = !dalamKutip;
+            }
+        } else if (c == ',' && !dalamKutip) {
+            hasil.push_back(nilai);
+            nilai.clear();
+        } else {
+            nilai += c;
+        }
+    }
+    hasil.push_back(nilai);
+    return hasil;
+}
+
+void simpanData(const vector<Task>& daftarTugas, const string& namaFile) {
+    ofstream file(namaFile);
+    if (!file.is_open()) return;
+
+    file << "idTugas,namaTugas,mataKuliah,deskripsi,deadline,prioritas,status\n";
+    for (const Task& t : daftarTugas) {
+        file << t.idTugas << ","
+             << amankanCSV(t.namaTugas) << ","
+             << amankanCSV(t.kodeMataKuliah) << ","
+             << amankanCSV(t.deskripsi) << ","
+             << amankanCSV(t.deadline) << ","
+             << t.prioritas << ","
+             << amankanCSV(t.status) << "\n";
+    }
+    file.close();
+}
+
+void bacaData(vector<Task>& daftarTugas, const string& namaFile) {
+    ifstream file(namaFile);
+    if (!file.is_open()) return;
+
+    daftarTugas.clear();
+    string baris;
+    getline(file, baris); // Lewati header CSV.
+
+    while (getline(file, baris)) {
+        if (baris.empty()) continue;
+        vector<string> kolom = pecahCSV(baris);
+        if (kolom.size() < 7) continue;
+
+        try {
+            Task t;
+            t.idTugas = stoi(kolom[0]);
+            t.namaTugas = kolom[1];
+            t.kodeMataKuliah = kolom[2];
+            t.deskripsi = kolom[3];
+            t.deadline = kolom[4];
+            t.prioritas = stoi(kolom[5]);
+            t.status = kolom[6];
+            daftarTugas.push_back(t);
+        } catch (...) {
+            // Baris dengan format tidak valid dilewati.
+        }
+    }
+    file.close();
+}
