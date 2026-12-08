@@ -18,9 +18,8 @@ FITUR YANG TERSEDIA
 8. Urutkan berdasarkan deadline atau prioritas
 9. Dashboard ringkasan
 10. History tugas berstatus Selesai
-11. Pengaturan tema terang/gelap
-12. Impor dan ekspor CSV
-13. Detail tugas
+11. Impor dan ekspor CSV
+12. Detail tugas
 
 CARA MENJALANKAN (Qt Creator)
 1. Pastikan Qt 6 Widgets dan CMake sudah terpasang.
