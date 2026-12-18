@@ -1,4 +1,3 @@
-
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
@@ -10,6 +9,7 @@
 #include <QComboBox>
 #include <QPushButton>
 #include <QTimer>
+#include <QString>
 #include <vector>
 #include "task.h"
 
@@ -26,25 +26,33 @@ private:
     vector<Task> daftarTugas;
     int idBerikutnya = 1;
     QString namaFile = "Tasks.csv";
-    QStackedWidget *halaman;
-    QTableWidget *tabelTugas;
-    QTableWidget *tabelHistory;
-    QLineEdit *cariInput;
-    QComboBox *filterStatus;
-    QComboBox *filterPrioritas;
-    QComboBox *urutCombo;
-    QLabel *totalLabel;
-    QLabel *belumLabel;
-    QLabel *prosesLabel;
-    QLabel *selesaiLabel;
-    
+
+    // Komponen halaman aplikasi
+    QStackedWidget *halaman = nullptr;
+    QTableWidget *tabelTugas = nullptr;
+    QTableWidget *tabelHistory = nullptr;
+    QLineEdit *cariInput = nullptr;
+    QComboBox *filterStatus = nullptr;
+    QComboBox *filterPrioritas = nullptr;
+    QComboBox *urutCombo = nullptr;
+    QLabel *totalLabel = nullptr;
+    QLabel *belumLabel = nullptr;
+    QLabel *prosesLabel = nullptr;
+    QLabel *selesaiLabel = nullptr;
+
+    // Membuat halaman aplikasi
     void buatTampilan();
     QWidget* buatDashboard();
     QWidget* buatDaftarTugas();
     QWidget* buatHistory();
     QWidget* buatPengaturan();
-    void buatSidebar();
 
+    void bukaDashboard();
+    void bukaDaftarTugas();
+    void bukaHistory();
+    void bukaPengaturan();
+
+    // Mengelola tampilan dan data tugas
     void refreshSemua();
     void isiTabel(QTableWidget *tabel,
                   const vector<Task>& data,
@@ -57,9 +65,17 @@ private:
     void tampilkanDetailTerpilih();
     void cariDanFilter();
     void simpan();
+    void aturPengurutan(int indeks);
+    void simpanPilihanTema(const QString& temaDipilih);
+    void simpanStatusPengingat(bool aktif);
+    void simpanWaktuPengingat(int indeks);
+    void eksporDataCSV();
+    void imporDataCSV();
 
+    // Pengingat dan tema aplikasi
     void cekPengingat();
-    QTimer *timerPengingat;
+    void aturTema(const QString& tema);
+    QTimer *timerPengingat = nullptr;
 
     int idDariTabel(QTableWidget *tabel) const;
 };
