@@ -25,7 +25,8 @@
 #include <QCheckBox>
 #include <QTimer>
 #include <QSettings>
-#include <algorithm>
+#include <QPalette>
+#include <QColor>
 
 static QString keQString(const string& teks) {
     return QString::fromStdString(teks);
@@ -33,6 +34,93 @@ static QString keQString(const string& teks) {
 
 static string keString(const QString& teks) {
     return teks.toStdString();
+}
+
+void aturTombol(QPushButton *tombol) {
+    tombol->setMinimumHeight(38);
+    tombol->setStyleSheet(
+        "QPushButton{background:#315D9B;color:white;"
+        "font-weight:bold;padding:8px 16px;border-radius:6px;}"
+        "QPushButton:hover{background:#244879;}"
+    );
+}
+
+void aturStyleTabel(QTableWidget *tabel) {
+    tabel->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    tabel->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    tabel->setSelectionBehavior(QAbstractItemView::SelectRows);
+    tabel->setSelectionMode(QAbstractItemView::SingleSelection);
+    tabel->setAlternatingRowColors(true);
+    tabel->verticalHeader()->setVisible(false);
+    tabel->verticalHeader()->setDefaultSectionSize(38);
+
+    tabel->setStyleSheet(
+        "QTableWidget {"
+        "background-color:white;"
+        "alternate-background-color:#F5F8FC;"
+        "border:1px solid #E0E6EF;"
+        "border-radius:8px;"
+        "gridline-color:#EDF0F5;"
+        "selection-background-color:#D5E2F5;"
+        "selection-color:#263B59;"
+        "}"
+        "QHeaderView::section {"
+        "background-color:#E7EEF9;"
+        "color:#263B59;"
+        "font-weight:bold;"
+        "padding:10px;"
+        "border:none;"
+        "}"
+    );
+}
+
+QPushButton* buatTombolMenu(const QString& teks, const QString& styleMenu,
+                            bool menuAktif) {
+    QPushButton *tombol = new QPushButton(teks);
+    tombol->setMinimumHeight(44);
+    tombol->setCheckable(true);
+    tombol->setAutoExclusive(true);
+    tombol->setStyleSheet(styleMenu);
+
+    if (menuAktif) {
+        tombol->setChecked(true);
+    }
+
+    return tombol;
+}
+
+QGroupBox* buatKartuDashboard(const QString& nama, QLabel *angka,
+                              const QString& warna) {
+    QGroupBox *box = new QGroupBox(nama);
+    box->setMinimumHeight(120);
+    box->setStyleSheet(
+        "QGroupBox {"
+        "background-color:" + warna + ";"
+        "border:none;"
+        "border-radius:12px;"
+        "margin-top:8px;"
+        "padding:12px;"
+        "font-size:13px;"
+        "font-weight:bold;"
+        "color:#40516A;"
+        "}"
+        "QGroupBox::title {"
+        "subcontrol-origin:margin;"
+        "left:12px;"
+        "padding:0 4px;"
+        "}"
+    );
+
+    QVBoxLayout *v = new QVBoxLayout(box);
+    angka->setStyleSheet(
+        "font-size:32px;"
+        "font-weight:bold;"
+        "color:#263B59;"
+    );
+    v->addWidget(angka);
+    v->addStretch();
+
+    return box;
 }
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
@@ -45,6 +133,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
 
     buatTampilan();
     refreshSemua();
+
+    QSettings pengaturanTema("Taskly", "Taskly");
+    aturTema(pengaturanTema.value("tema", "Terang").toString());
 
     timerPengingat = new QTimer(this);
 
@@ -105,28 +196,24 @@ void MainWindow::buatTampilan() {
         "color:white;"
         "}";
 
-    auto tambahMenu = [&](const QString& teks, int indeks) {
-        QPushButton *tombol = new QPushButton(teks);
+    QPushButton *menuDashboard = buatTombolMenu("⌂  Dashboard", styleMenu, true);
+    QPushButton *menuDaftar = buatTombolMenu("☷  Daftar Tugas", styleMenu, false);
+    QPushButton *menuHistory = buatTombolMenu("◷  History", styleMenu, false);
+    QPushButton *menuPengaturan = buatTombolMenu("⚙  Pengaturan", styleMenu, false);
 
-        tombol->setMinimumHeight(44);
-        tombol->setCheckable(true);
-        tombol->setAutoExclusive(true);
-        tombol->setStyleSheet(styleMenu);
+    connect(menuDashboard, &QPushButton::clicked,
+            this, &MainWindow::bukaDashboard);
+    connect(menuDaftar, &QPushButton::clicked,
+            this, &MainWindow::bukaDaftarTugas);
+    connect(menuHistory, &QPushButton::clicked,
+            this, &MainWindow::bukaHistory);
+    connect(menuPengaturan, &QPushButton::clicked,
+            this, &MainWindow::bukaPengaturan);
 
-        if (indeks == 0) {
-            tombol->setChecked(true);
-        }
-        connect(tombol, &QPushButton::clicked,
-                this, [=]() {
-            halaman->setCurrentIndex(indeks);
-            refreshSemua();
-        });
-        menu->addWidget(tombol);
-    };
-    tambahMenu("⌂  Dashboard", 0);
-    tambahMenu("☷  Daftar Tugas", 1);
-    tambahMenu("◷  History", 2);
-    tambahMenu("⚙  Pengaturan", 3);
+    menu->addWidget(menuDashboard);
+    menu->addWidget(menuDaftar);
+    menu->addWidget(menuHistory);
+    menu->addWidget(menuPengaturan);
     menu->addStretch();
 
     QPushButton *keluar = new QPushButton("Keluar");
@@ -184,54 +271,20 @@ QWidget* MainWindow::buatDashboard() {
     belumLabel = new QLabel("0");
     prosesLabel = new QLabel("0");
     selesaiLabel = new QLabel("0");
-    auto kartu = [&](const QString& nama,
-                     QLabel *angka,
-                     const QString& warna) {
-        QGroupBox *box = new QGroupBox(nama);
-        box->setMinimumHeight(120);
-        box->setStyleSheet(
-            "QGroupBox {"
-            "background-color:" + warna + ";"
-            "border:none;"
-            "border-radius:12px;"
-            "margin-top:8px;"
-            "padding:12px;"
-            "font-size:13px;"
-            "font-weight:bold;"
-            "color:#40516A;"
-            "}"
-            "QGroupBox::title {"
-            "subcontrol-origin:margin;"
-            "left:12px;"
-            "padding:0 4px;"
-            "}"
-        );
-        QVBoxLayout *v = new QVBoxLayout(box);
-
-        angka->setStyleSheet(
-            "font-size:32px;"
-            "font-weight:bold;"
-            "color:#263B59;"
-        );
-        v->addWidget(angka);
-        v->addStretch();
-
-        return box;
-    };
     grid->addWidget(
-        kartu("Total Tugas", totalLabel, "#E4EDFA"),
+        buatKartuDashboard("Total Tugas", totalLabel, "#E4EDFA"),
         0, 0
     );
     grid->addWidget(
-        kartu("Belum Dikerjakan", belumLabel, "#FBE5E5"),
+        buatKartuDashboard("Belum Dikerjakan", belumLabel, "#FBE5E5"),
         0, 1
     );
     grid->addWidget(
-        kartu("Sedang Dikerjakan", prosesLabel, "#FFF1CC"),
+        buatKartuDashboard("Sedang Dikerjakan", prosesLabel, "#FFF1CC"),
         0, 2
     );
     grid->addWidget(
-        kartu("Selesai", selesaiLabel, "#DDF3E4"),
+        buatKartuDashboard("Selesai", selesaiLabel, "#DDF3E4"),
         0, 3
     );
     lay->addLayout(grid);
@@ -255,42 +308,8 @@ QWidget* MainWindow::buatDashboard() {
         "Prioritas",
         "Status"
     });
-    tabel->horizontalHeader()->setSectionResizeMode(
-        QHeaderView::Stretch
-    );
     tabel->setMinimumHeight(220);
-
-    tabel->setEditTriggers(
-        QAbstractItemView::NoEditTriggers
-    );
-    tabel->setSelectionBehavior(
-        QAbstractItemView::SelectRows
-    );
-    tabel->setSelectionMode(
-        QAbstractItemView::SingleSelection
-    );
-    tabel->setAlternatingRowColors(true);
-    tabel->verticalHeader()->setVisible(false);
-    tabel->verticalHeader()->setDefaultSectionSize(38);
-
-    tabel->setStyleSheet(
-        "QTableWidget {"
-        "background-color:white;"
-        "alternate-background-color:#F5F8FC;"
-        "border:1px solid #E0E6EF;"
-        "border-radius:8px;"
-        "gridline-color:#EDF0F5;"
-        "selection-background-color:#D5E2F5;"
-        "selection-color:#263B59;"
-        "}"
-        "QHeaderView::section {"
-        "background-color:#E7EEF9;"
-        "color:#263B59;"
-        "font-weight:bold;"
-        "padding:10px;"
-        "border:none;"
-        "}"
-    );
+    aturStyleTabel(tabel);
     lay->addWidget(tabel, 1);
     return w;
 }
@@ -305,13 +324,9 @@ QWidget* MainWindow::buatDaftarTugas() {
         "font-weight:bold;"
         "color:#263B59;"
     );
+
     QPushButton *tambah = new QPushButton("+ Tambah Tugas");
-    tambah->setMinimumHeight(38);
-    tambah->setStyleSheet(
-        "QPushButton{background:#315D9B;color:white;"
-        "font-weight:bold;padding:8px 16px;border-radius:6px;}"
-        "QPushButton:hover{background:#244879;}"
-    );
+    aturTombol(tambah);
     header->addWidget(judul);
     header->addStretch();
     header->addWidget(tambah);
@@ -405,13 +420,7 @@ QWidget* MainWindow::buatDaftarTugas() {
     connect(filterPrioritas, &QComboBox::currentTextChanged,
             this, &MainWindow::cariDanFilter);
     connect(urutCombo, &QComboBox::currentIndexChanged,
-            this, [=](int index) {
-        if (index == 1)
-            urutkanTugas(daftarTugas, 1);
-        else if (index == 2)
-            urutkanTugas(daftarTugas, 2);
-        refreshSemua();
-    });
+            this, &MainWindow::aturPengurutan);
     return w;
 }
 
@@ -479,40 +488,8 @@ QWidget* MainWindow::buatHistory() {
         "Deadline",
         "Prioritas"
     });
-    tabelHistory->horizontalHeader()->setSectionResizeMode(
-        QHeaderView::Stretch
-    );
     tabelHistory->setMinimumHeight(250);
-    tabelHistory->setEditTriggers(
-        QAbstractItemView::NoEditTriggers
-    );
-    tabelHistory->setSelectionBehavior(
-        QAbstractItemView::SelectRows
-    );
-    tabelHistory->setSelectionMode(
-        QAbstractItemView::SingleSelection
-    );
-    tabelHistory->setAlternatingRowColors(true);
-    tabelHistory->verticalHeader()->setVisible(false);
-    tabelHistory->verticalHeader()->setDefaultSectionSize(38);
-    tabelHistory->setStyleSheet(
-        "QTableWidget {"
-        "background-color:white;"
-        "alternate-background-color:#F5F8FC;"
-        "border:1px solid #E0E6EF;"
-        "border-radius:8px;"
-        "gridline-color:#EDF0F5;"
-        "selection-background-color:#D5E2F5;"
-        "selection-color:#263B59;"
-        "}"
-        "QHeaderView::section {"
-        "background-color:#E7EEF9;"
-        "color:#263B59;"
-        "font-weight:bold;"
-        "padding:10px;"
-        "border:none;"
-        "}"
-    );
+    aturStyleTabel(tabelHistory);
     lay->addWidget(tabelHistory, 1);
     return w;
 }
@@ -538,6 +515,25 @@ QWidget* MainWindow::buatPengaturan() {
     );
     lay->addWidget(judul);
     lay->addWidget(deskripsi);
+
+    // Pengaturan tema aplikasi.
+    QGroupBox *tema = new QGroupBox("Tampilan Aplikasi");
+    QVBoxLayout *temaLay = new QVBoxLayout(tema);
+    QLabel *labelTema = new QLabel("Pilih tema aplikasi:");
+    QComboBox *pilihanTema = new QComboBox;
+    pilihanTema->addItems({"Terang", "Gelap"});
+
+    QSettings pengaturanTema("Taskly", "Taskly");
+    pilihanTema->setCurrentText(
+        pengaturanTema.value("tema", "Terang").toString()
+    );
+    pilihanTema->setMinimumHeight(35);
+    temaLay->addWidget(labelTema);
+    temaLay->addWidget(pilihanTema);
+    lay->addWidget(tema);
+
+    connect(pilihanTema, &QComboBox::currentTextChanged,
+            this, &MainWindow::simpanPilihanTema);
 
     QGroupBox *pengingat = new QGroupBox("Pengingat Tugas");
 
@@ -596,15 +592,9 @@ QWidget* MainWindow::buatPengaturan() {
     pengingatLay->addLayout(waktuLay);
 
     connect(aktifPengingat, &QCheckBox::toggled,
-            this, [](bool aktif) {
-        QSettings setting("Taskly", "Taskly");
-        setting.setValue("pengingat/aktif", aktif);
-    });
+            this, &MainWindow::simpanStatusPengingat);
     connect(pilihanWaktu, &QComboBox::currentIndexChanged,
-            this, [](int indeks) {
-        QSettings setting("Taskly", "Taskly");
-        setting.setValue("pengingat/waktu", indeks);
-    });
+            this, &MainWindow::simpanWaktuPengingat);
     lay->addWidget(pengingat);
 
     QGroupBox *data = new QGroupBox("Pengelolaan Data");
@@ -672,51 +662,10 @@ QWidget* MainWindow::buatPengaturan() {
     dataLay->addWidget(keteranganData);
     dataLay->addLayout(tombolLay);
 
-    connect(ekspor, &QPushButton::clicked, this, [=]() {
-        QString path = QFileDialog::getSaveFileName(
-            this,
-            "Ekspor Data",
-            "Tasks.csv",
-            "CSV (*.csv)"
-        );
-        if (!path.isEmpty()) {
-            simpanData(daftarTugas, path.toStdString());
-
-            QMessageBox::information(
-                this,
-                "Berhasil",
-                "Data berhasil diekspor."
-            );
-        }
-    });
-    connect(impor, &QPushButton::clicked, this, [=]() {
-        QString path = QFileDialog::getOpenFileName(
-            this,
-            "Impor Data",
-            "",
-            "CSV (*.csv)"
-        );
-        if (!path.isEmpty()) {
-            vector<Task> dataBaru;
-            bacaData(dataBaru, path.toStdString());
-            daftarTugas = dataBaru;
-            idBerikutnya = 1;
-
-            for (const Task& t : daftarTugas) {
-                idBerikutnya = qMax(
-                    idBerikutnya,
-                    t.idTugas + 1
-                );
-            }
-            simpan();
-            refreshSemua();
-            QMessageBox::information(
-                this,
-                "Berhasil",
-                "Data berhasil diimpor."
-            );
-        }
-    });
+    connect(ekspor, &QPushButton::clicked,
+            this, &MainWindow::eksporDataCSV);
+    connect(impor, &QPushButton::clicked,
+            this, &MainWindow::imporDataCSV);
     lay->addWidget(data);
 
     QLabel *info = new QLabel(
@@ -734,6 +683,85 @@ QWidget* MainWindow::buatPengaturan() {
     lay->addWidget(info);
     lay->addStretch();
     return w;
+}
+
+void MainWindow::bukaDashboard() {
+    halaman->setCurrentIndex(0);
+    refreshSemua();
+}
+
+void MainWindow::bukaDaftarTugas() {
+    halaman->setCurrentIndex(1);
+    refreshSemua();
+}
+
+void MainWindow::bukaHistory() {
+    halaman->setCurrentIndex(2);
+    refreshSemua();
+}
+
+void MainWindow::bukaPengaturan() {
+    halaman->setCurrentIndex(3);
+    refreshSemua();
+}
+
+void MainWindow::aturPengurutan(int indeks) {
+    if (indeks == 1) {
+        urutkanTugas(daftarTugas, 1);
+    } else if (indeks == 2) {
+        urutkanTugas(daftarTugas, 2);
+    }
+    refreshSemua();
+}
+
+void MainWindow::simpanPilihanTema(const QString& temaDipilih) {
+    QSettings setting("Taskly", "Taskly");
+    setting.setValue("tema", temaDipilih);
+    aturTema(temaDipilih);
+}
+
+void MainWindow::simpanStatusPengingat(bool aktif) {
+    QSettings setting("Taskly", "Taskly");
+    setting.setValue("pengingat/aktif", aktif);
+}
+
+void MainWindow::simpanWaktuPengingat(int indeks) {
+    QSettings setting("Taskly", "Taskly");
+    setting.setValue("pengingat/waktu", indeks);
+}
+
+void MainWindow::eksporDataCSV() {
+    QString path = QFileDialog::getSaveFileName(
+        this, "Ekspor Data", "Tasks.csv", "CSV (*.csv)"
+    );
+
+    if (!path.isEmpty()) {
+        simpanData(daftarTugas, path.toStdString());
+        QMessageBox::information(this, "Berhasil", "Data berhasil diekspor.");
+    }
+}
+
+void MainWindow::imporDataCSV() {
+    QString path = QFileDialog::getOpenFileName(
+        this, "Impor Data", "", "CSV (*.csv)"
+    );
+
+    if (path.isEmpty()) {
+        return;
+    }
+
+    vector<Task> dataBaru;
+    bacaData(dataBaru, path.toStdString());
+    daftarTugas = dataBaru;
+    idBerikutnya = 1;
+
+    for (const Task& t : daftarTugas) {
+        idBerikutnya = qMax(idBerikutnya, t.idTugas + 1);
+    }
+
+    simpan();
+    refreshSemua();
+    QMessageBox::information(this, "Berhasil", "Data berhasil diimpor.");
 }
 
 void MainWindow::isiTabel(QTableWidget *tabel, const vector<Task>& data, bool history) {
@@ -783,9 +811,7 @@ void MainWindow::refreshSemua() {
         QTableWidget *dash = halaman->widget(0)->findChild<QTableWidget*>("tabelDashboard");
         if (dash) {
             vector<Task> urut = daftarTugas;
-            sort(urut.begin(), urut.end(), [](const Task& a, const Task& b) {
-                return a.deadline < b.deadline;
-            });
+            urutkanTugas(urut, 1);
             if (urut.size() > 5) urut.resize(5);
             dash->setRowCount(0);
             for (const Task& t : urut) {
@@ -898,6 +924,9 @@ void MainWindow::tambahDialog() {
     connect(tombol, &QDialogButtonBox::rejected,
             &dialog, &QDialog::reject);
 
+    QSettings pengaturanTema("Taskly", "Taskly");
+    aturTema(pengaturanTema.value("tema", "Terang").toString());
+
     if (dialog.exec() != QDialog::Accepted)
         return;
 
@@ -969,6 +998,9 @@ void MainWindow::editTugasTerpilih() {
     form.addRow(&tombol);
     connect(&tombol, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     connect(&tombol, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+
+    QSettings pengaturanTema("Taskly", "Taskly");
+    aturTema(pengaturanTema.value("tema", "Terang").toString());
 
     if (dialog.exec() != QDialog::Accepted) return;
     if (nama.text().trimmed().isEmpty() || mataKuliah.text().trimmed().isEmpty()) {
@@ -1061,6 +1093,82 @@ void MainWindow::cariDanFilter() {
 
 void MainWindow::simpan() {
     simpanData(daftarTugas, namaFile.toStdString());
+}
+
+void MainWindow::aturTema(const QString& tema) {
+    bool gelap = (tema == "Gelap");
+
+    // Mengatur warna dasar aplikasi untuk tema terang dan gelap.
+    QPalette pal;
+
+    if (gelap) {
+        pal.setColor(QPalette::Window, QColor("#1B2029"));
+        pal.setColor(QPalette::WindowText, QColor("#E6EDF7"));
+        pal.setColor(QPalette::Base, QColor("#252B36"));
+        pal.setColor(QPalette::AlternateBase, QColor("#202733"));
+        pal.setColor(QPalette::Text, QColor("#E6EDF7"));
+        pal.setColor(QPalette::Button, QColor("#29384D"));
+        pal.setColor(QPalette::ButtonText, QColor("#E6EDF7"));
+    } else {
+        pal.setColor(QPalette::Window, QColor("#F7F9FC"));
+        pal.setColor(QPalette::WindowText, QColor("#263B59"));
+        pal.setColor(QPalette::Base, QColor("#FFFFFF"));
+        pal.setColor(QPalette::AlternateBase, QColor("#F5F8FC"));
+        pal.setColor(QPalette::Text, QColor("#263B59"));
+        pal.setColor(QPalette::Button, QColor("#E4EDFA"));
+        pal.setColor(QPalette::ButtonText, QColor("#263B59"));
+    }
+
+    // Aksen biru dipakai pada kedua tema.
+    pal.setColor(QPalette::Highlight, QColor("#315D9B"));
+    pal.setColor(QPalette::HighlightedText, QColor("#FFFFFF"));
+    QApplication::setPalette(pal);
+    if (gelap) {
+        qApp->setStyleSheet(
+            "QWidget { background-color:#1B2029; color:#E6EDF7; }"
+            "QLineEdit, QTextEdit, QDateEdit, QComboBox {"
+            "background-color:#252B36; color:#E6EDF7;"
+            "border:1px solid #465367; }"
+        );
+    } else {
+        qApp->setStyleSheet("");
+    }
+
+    // Simpan style asli setiap widget agar tema dapat diganti bolak-balik.
+    QStringList warnaTerang = {
+        "#F7F9FC", "#E7EEF9", "#E4EDFA", "#F5F8FC",
+        "#E0E6EF", "#EDF0F5", "#D5DEEA", "#D5E2F5",
+        "#DCE5F2", "#C9D7EA", "#263B59", "#40516A",
+        "#7A8799", "#DDF3E4", "#FBE5E5", "#FFF1CC",
+        "#315D49"
+    };
+    QStringList warnaGelap = {
+        "#1B2029", "#252F40", "#29384D", "#202733",
+        "#3A4658", "#303A49", "#465367", "#34445C",
+        "#34445C", "#40516A", "#E6EDF7", "#C5D0E0",
+        "#A1AEC0", "#263D34", "#452D35", "#463B26",
+        "#A7D7B5"
+    };
+
+    QList<QWidget*> semuaWidget = findChildren<QWidget*>();
+    semuaWidget.prepend(this);
+
+    for (QWidget *widget : semuaWidget) {
+        if (!widget->property("styleTerangDisimpan").toBool()) {
+            widget->setProperty("styleTerangAsli", widget->styleSheet());
+            widget->setProperty("styleTerangDisimpan", true);
+        }
+
+        QString style = widget->property("styleTerangAsli").toString();
+        if (gelap) {
+            for (int i = 0; i < warnaTerang.size(); ++i)
+                style.replace(warnaTerang[i], warnaGelap[i], Qt::CaseInsensitive);
+
+            style.replace("background-color:white", "background-color:#252B36", Qt::CaseInsensitive);
+            style.replace("background:white", "background:#252B36", Qt::CaseInsensitive);
+        }
+        widget->setStyleSheet(style);
+    }
 }
 
 void MainWindow::cekPengingat() {
