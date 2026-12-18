@@ -1,45 +1,32 @@
 TASKLY - SMART STUDENT TASK MANAGER
-===================================
 
-Teknologi:
-- C++
-- Qt 6 Widgets
-- CMake
-- Penyimpanan data CSV (Tasks.csv)
+Deskripsi
+Taskly merupakan aplikasi desktop sederhana untuk membantu mahasiswa
+mencatat dan mengelola tugas kuliah dalam satu tempat. Pengguna dapat
+menambahkan tugas, melihat daftar tugas, memperbarui informasi dan status,
+serta memantau tugas yang sudah selesai.
 
-FITUR YANG TERSEDIA
-1. Tambah tugas
-2. Lihat daftar tugas
-3. Edit tugas
-4. Hapus tugas dengan konfirmasi
-5. Cari tugas berdasarkan nama atau mata kuliah
-6. Filter berdasarkan status dan prioritas
-7. Update status tugas
-8. Urutkan berdasarkan deadline atau prioritas
-9. Dashboard ringkasan
-10. History tugas berstatus Selesai
-11. Impor dan ekspor CSV
-12. Detail tugas
+Fitur
+- Dashboard untuk melihat ringkasan tugas.
+- Menambah, mengedit, dan menghapus tugas.
+- Mencari dan memfilter tugas berdasarkan nama, mata kuliah, status,
+  atau prioritas.
+- Mengurutkan tugas berdasarkan deadline atau prioritas.
+- Melihat riwayat tugas yang telah selesai.
+- Mengatur tema terang dan gelap.
+- Mengaktifkan pengingat deadline.
+- Mengimpor dan mengekspor data tugas dalam format CSV.
 
-CARA MENJALANKAN (Qt Creator)
-1. Pastikan Qt 6 Widgets dan CMake sudah terpasang.
-2. Buka Qt Creator.
-3. Pilih File > Open File or Project.
-4. Pilih CMakeLists.txt pada folder Taskly.
-5. Pilih kit Qt 6 yang tersedia.
-6. Klik Configure Project.
-7. Build, lalu Run.
+File Program
+- main.cpp          : bagian awal untuk menjalankan aplikasi.
+- mainwindow.h      : deklarasi class MainWindow dan komponennya.
+- mainwindow.cpp    : tampilan halaman dan interaksi aplikasi.
+- task.h            : struktur data Task dan deklarasi fungsi pengelolaan tugas.
+- task.cpp          : fungsi untuk mengolah dan menyimpan data tugas.
 
-CATATAN
-- Tasks.csv akan dibuat otomatis ketika data pertama kali disimpan.
-- Jika file belum ada, aplikasi tetap dapat dibuka dengan daftar tugas kosong.
-- Format tanggal adalah YYYY-MM-DD.
-- Prioritas: 1 = Tinggi, 2 = Sedang, 3 = Rendah.
-- Status: Belum Dikerjakan, Sedang Dikerjakan, Selesai.
-- Data History diambil dari tugas yang statusnya Selesai; tidak dibuat file terpisah.
+Menjalankan Aplikasi
+Simpan file program di dalam folder proyek Taskly. Buka proyek tersebut
+melalui Qt Creator menggunakan file konfigurasi proyek yang sudah tersedia,
+kemudian lakukan Build dan jalankan aplikasi.
 
-PENYESUAIAN DARI PROPOSAL
-- Nama fungsi inti dan parameter mengikuti tabel Rancangan Fungsi proposal.
-- Mata kuliah pada form disimpan pada atribut kodeMataKuliah sebagai teks nama/kode mata kuliah.
-- Rancangan struct MataKuliah disediakan di task.h untuk pengembangan data mata kuliah lebih lanjut.
-- Implementasi GUI dibuat dengan Qt Widgets melalui C++ agar proyek dapat langsung dicoba.
+Data tugas disimpan dalam file Tasks.csv.
