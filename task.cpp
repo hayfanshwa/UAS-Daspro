@@ -1,13 +1,14 @@
 #include "task.h"
 #include <iostream>
-#include <algorithm>
 #include <cctype>
+#include <fstream>
 
 using namespace std;
 
 static string hurufKecil(string teks) {
-    transform(teks.begin(), teks.end(), teks.begin(),
-              [](unsigned char c) { return static_cast<char>(tolower(c)); });
+    for (char& huruf : teks) {
+        huruf = static_cast<char>(tolower(static_cast<unsigned char>(huruf)));
+    }
     return teks;
 }
 
@@ -108,18 +109,29 @@ bool updateStatus(vector<Task>& daftarTugas, int idTugas, const string& statusBa
 }
 
 void urutkanTugas(vector<Task>& daftarTugas, int pilihan) {
-    if (pilihan == 1) {
-        sort(daftarTugas.begin(), daftarTugas.end(),
-             [](const Task& a, const Task& b) {
-                 return a.deadline < b.deadline;
-             });
-    } else if (pilihan == 2) {
-        sort(daftarTugas.begin(), daftarTugas.end(),
-             [](const Task& a, const Task& b) {
-                 if (a.prioritas == b.prioritas)
-                     return a.deadline < b.deadline;
-                 return a.prioritas < b.prioritas;
-             });
+    for (int i = 0; i < static_cast<int>(daftarTugas.size()); i++) {
+        for (int j = 0; j + 1 < static_cast<int>(daftarTugas.size()) - i; j++) {
+            bool perluDitukar = false;
+
+            if (pilihan == 1) {
+                if (daftarTugas[j].deadline > daftarTugas[j + 1].deadline) {
+                    perluDitukar = true;
+                }
+            } else if (pilihan == 2) {
+                if (daftarTugas[j].prioritas > daftarTugas[j + 1].prioritas) {
+                    perluDitukar = true;
+                } else if (daftarTugas[j].prioritas == daftarTugas[j + 1].prioritas &&
+                           daftarTugas[j].deadline > daftarTugas[j + 1].deadline) {
+                    perluDitukar = true;
+                }
+            }
+
+            if (perluDitukar) {
+                Task sementara = daftarTugas[j];
+                daftarTugas[j] = daftarTugas[j + 1];
+                daftarTugas[j + 1] = sementara;
+            }
+        }
     }
 }
 
@@ -139,9 +151,6 @@ void hitungRingkasan(const vector<Task>& daftarTugas) {
 }
 
 
-#include <fstream>
-#include <sstream>
-#include <iomanip>
 
 // Membungkus nilai CSV agar koma dan tanda kutip tetap aman disimpan.
 static string amankanCSV(const string& nilai) {
