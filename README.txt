@@ -1,4 +1,5 @@
 TASKLY - SMART STUDENT TASK MANAGER
+=====================================
 
 Deskripsi
 Taskly merupakan aplikasi desktop sederhana untuk membantu mahasiswa
