@@ -130,6 +130,8 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
     bacaData(daftarTugas, namaFile.toStdString());
     for (const Task& t : daftarTugas)
         idBerikutnya = qMax(idBerikutnya, t.idTugas + 1);
+    
+    perbaruiPrioritasOtomatis();
 
     buatTampilan();
     refreshSemua();
@@ -1171,7 +1173,45 @@ void MainWindow::aturTema(const QString& tema) {
     }
 }
 
+void MainWindow::perbaruiPrioritasOtomatis() {
+    QDate hariIni = QDate::currentDate();
+    bool adaPerubahan = false;
+
+    for (Task& t : daftarTugas) {
+        if (t.status == "Selesai") continue;
+
+        QDate tglDeadline = QDate::fromString(
+            keQString(t.deadline), "yyyy-MM-dd"
+        );
+        if (!tglDeadline.isValid()) continue;
+
+        int sisaHari = hariIni.daysTo(tglDeadline);
+        int prioritasBaru;
+
+        if (sisaHari <= 2) {
+            prioritasBaru = 1; // Tinggi
+        } else if (sisaHari <= 5) {
+            prioritasBaru = 2; // Sedang
+        } else {
+            prioritasBaru = 3; // Rendah
+        }
+
+        if (t.prioritas != prioritasBaru) {
+            t.prioritas = prioritasBaru;
+            adaPerubahan = true;
+        }
+    }
+
+    if (adaPerubahan) {
+        simpan();
+    }
+}
+
+
 void MainWindow::cekPengingat() {
+    perbaruiPrioritasOtomatis(); 
+    refreshSemua();              
+
     QSettings pengaturan("Taskly", "Taskly");
     bool aktif = pengaturan.value(
         "pengingat/aktif", false
