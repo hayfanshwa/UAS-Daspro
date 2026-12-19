@@ -24,6 +24,7 @@ public:
 
 private:
     vector<Task> daftarTugas;
+    void perbaruiPrioritasOtomatis();
     int idBerikutnya = 1;
     QString namaFile = "Tasks.csv";
 
