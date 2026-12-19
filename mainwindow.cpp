@@ -1173,7 +1173,7 @@ void MainWindow::aturTema(const QString& tema) {
     }
 }
 
-void MainWindow::perbaruiPrioritasOtomatis() {
+void MainWindow::perbaruiPrioritasOtomatis() { //Fitur Baru Buat Level Prioritasnya Jadi Otomatis KeUpdate
     QDate hariIni = QDate::currentDate();
     bool adaPerubahan = false;
 
