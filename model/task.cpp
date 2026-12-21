@@ -207,6 +207,17 @@ void simpanData(const vector<Task>& daftarTugas, const string& namaFile) {
     file.close();
 }
 
+bool ubahKeInt(const string& teks, int& hasil) {
+    if (teks.empty()) return false;
+
+    hasil = 0;
+    for (char karakter : teks) {
+        if (karakter < '0' || karakter > '9') return false;
+        hasil = hasil * 10 + (karakter - '0');
+    }
+    return true;
+}
+
 void bacaData(vector<Task>& daftarTugas, const string& namaFile) {
     ifstream file(namaFile);
     if (!file.is_open()) return;
@@ -220,29 +231,35 @@ void bacaData(vector<Task>& daftarTugas, const string& namaFile) {
         vector<string> kolom = pecahCSV(baris);
         if (kolom.size() < 7) continue;
 
-        try {
-            Task t;
-            t.idTugas = stoi(kolom[0]);
-            t.namaTugas = kolom[1];
-            t.kodeMataKuliah = kolom[2];
-            if (kolom.size() >= 8) {
-                t.dosenPengampu = kolom[3];
-                t.deskripsi = kolom[4];
-                t.deadline = kolom[5];
-                t.prioritas = stoi(kolom[6]);
-                t.status = kolom[7];
-            } else {
-                // Kompatibilitas dengan file CSV versi sebelumnya.
-                t.dosenPengampu = "";
-                t.deskripsi = kolom[3];
-                t.deadline = kolom[4];
-                t.prioritas = stoi(kolom[5]);
-                t.status = kolom[6];
-            }
-            daftarTugas.push_back(t);
-        } catch (...) {
-            // Baris dengan format tidak valid dilewati.
+        Task t;
+        int idValid = 0;
+        int prioritasValid = 0;
+
+        if (!ubahKeInt(kolom[0], idValid)) continue;
+
+        t.idTugas = idValid;
+        t.namaTugas = kolom[1];
+        t.kodeMataKuliah = kolom[2];
+
+        if (kolom.size() >= 8) {
+            if (!ubahKeInt(kolom[6], prioritasValid)) continue;
+
+            t.dosenPengampu = kolom[3];
+            t.deskripsi = kolom[4];
+            t.deadline = kolom[5];
+            t.prioritas = prioritasValid;
+            t.status = kolom[7];
+        } else {
+            if (!ubahKeInt(kolom[5], prioritasValid)) continue;
+
+            // Kompatibilitas dengan file CSV versi sebelumnya.
+            t.dosenPengampu = "";
+            t.deskripsi = kolom[3];
+            t.deadline = kolom[4];
+            t.prioritas = prioritasValid;
+            t.status = kolom[6];
         }
+        daftarTugas.push_back(t);
     }
     file.close();
 }
