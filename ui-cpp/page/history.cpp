@@ -62,7 +62,7 @@ QWidget* MainWindow::buatHistory() {
     infoLayout->addWidget(keterangan);
     lay->addWidget(info);
 
-    tabelHistory = new QTableWidget(0, 5);
+    tabelHistory = new QTableWidget(0, 6);
     tabelHistory->setHorizontalHeaderLabels({
         "ID",
         "Nama Tugas",
