@@ -83,11 +83,12 @@ QWidget* MainWindow::buatDaftarTugas() {
 
     lay->addLayout(baris);
 
-    tabelTugas = new QTableWidget(0, 6);
+    tabelTugas = new QTableWidget(0, 7);
     tabelTugas->setHorizontalHeaderLabels({
         "ID",
         "Nama Tugas",
         "Mata Kuliah",
+        "Dosen Pengampu",
         "Deadline",
         "Prioritas",
         "Status"
@@ -153,16 +154,32 @@ void MainWindow::isiTabel(QTableWidget *tabel, const vector<Task>& data, bool hi
             new QTableWidgetItem(keQString(t.namaTugas)));
         tabel->setItem(row, 2,
             new QTableWidgetItem(keQString(t.kodeMataKuliah)));
-        tabel->setItem(row, 3,
-            new QTableWidgetItem(keQString(t.deadline)));
-        tabel->setItem(row, 4,
-            new QTableWidgetItem(
-                t.prioritas == 1 ? "Tinggi" :
-                (t.prioritas == 2 ? "Sedang" : "Rendah")
-            ));
-        if (!history) {
+        if (tabel->columnCount() >= 7) {
+            tabel->setItem(row, 3,
+                new QTableWidgetItem(keQString(t.dosenPengampu)));
+            tabel->setItem(row, 4,
+                new QTableWidgetItem(keQString(t.deadline)));
             tabel->setItem(row, 5,
-                new QTableWidgetItem(keQString(t.status)));
+                new QTableWidgetItem(
+                    t.prioritas == 1 ? "Tinggi" :
+                    (t.prioritas == 2 ? "Sedang" : "Rendah")
+                ));
+            if (!history) {
+                tabel->setItem(row, 6,
+                    new QTableWidgetItem(keQString(t.status)));
+            }
+        } else {
+            tabel->setItem(row, 3,
+                new QTableWidgetItem(keQString(t.deadline)));
+            tabel->setItem(row, 4,
+                new QTableWidgetItem(
+                    t.prioritas == 1 ? "Tinggi" :
+                    (t.prioritas == 2 ? "Sedang" : "Rendah")
+                ));
+            if (!history && tabel->columnCount() > 5) {
+                tabel->setItem(row, 5,
+                    new QTableWidgetItem(keQString(t.status)));
+            }
         }
     }
 }
@@ -211,6 +228,8 @@ void MainWindow::tambahDialog() {
     nama->setPlaceholderText("Masukkan nama tugas");
     QLineEdit *mataKuliah = new QLineEdit;
     mataKuliah->setPlaceholderText("Masukkan nama mata kuliah");
+    QLineEdit *dosen = new QLineEdit;
+    dosen->setPlaceholderText("Masukkan nama dosen pengampu");
     QTextEdit *deskripsi = new QTextEdit;
     deskripsi->setPlaceholderText("Tambahkan deskripsi tugas...");
     deskripsi->setFixedHeight(85);
@@ -232,6 +251,7 @@ void MainWindow::tambahDialog() {
     });
     form->addRow("Nama Tugas:", nama);
     form->addRow("Mata Kuliah:", mataKuliah);
+    form->addRow("Dosen Pengampu:", dosen);
     form->addRow("Deskripsi:", deskripsi);
     form->addRow("Deadline:", deadline);
     form->addRow("Prioritas:", prioritas);
@@ -271,11 +291,12 @@ void MainWindow::tambahDialog() {
         return;
 
     if (nama->text().trimmed().isEmpty() ||
-        mataKuliah->text().trimmed().isEmpty()) {
+        mataKuliah->text().trimmed().isEmpty() ||
+        dosen->text().trimmed().isEmpty()) {
         QMessageBox::warning(
             this,
             "Input Belum Lengkap",
-            "Nama tugas dan mata kuliah wajib diisi."
+            "Nama tugas, mata kuliah, dan dosen pengampu wajib diisi."
         );
         return;
     }
@@ -283,6 +304,7 @@ void MainWindow::tambahDialog() {
     t.idTugas = idBerikutnya++;
     t.namaTugas = keString(nama->text().trimmed());
     t.kodeMataKuliah = keString(mataKuliah->text().trimmed());
+    t.dosenPengampu = keString(dosen->text().trimmed());
     t.deskripsi = keString(deskripsi->toPlainText());
     t.deadline = keString(
         deadline->date().toString("yyyy-MM-dd")
@@ -316,7 +338,11 @@ void MainWindow::editTugasTerpilih() {
     QDialog dialog(this);
     dialog.setWindowTitle("Edit Tugas");
     QFormLayout form(&dialog);
-    QLineEdit nama(keQString(lama.namaTugas)), mataKuliah(keQString(lama.kodeMataKuliah));
+    QLineEdit nama(keQString(lama.namaTugas));
+    QLineEdit mataKuliah(keQString(lama.kodeMataKuliah));
+    mataKuliah.setPlaceholderText("Masukkan nama mata kuliah");
+    QLineEdit dosen(keQString(lama.dosenPengampu));
+    dosen.setPlaceholderText("Masukkan nama dosen pengampu");
     QTextEdit deskripsi;
     deskripsi.setPlainText(keQString(lama.deskripsi));
     QDateEdit deadline;
@@ -330,6 +356,7 @@ void MainWindow::editTugasTerpilih() {
 
     form.addRow("Nama Tugas:", &nama);
     form.addRow("Mata Kuliah:", &mataKuliah);
+    form.addRow("Dosen Pengampu:", &dosen);
     form.addRow("Deskripsi:", &deskripsi);
     form.addRow("Deadline:", &deadline);
     form.addRow("Prioritas:", &prioritas);
@@ -343,8 +370,10 @@ void MainWindow::editTugasTerpilih() {
     aturTema(pengaturanTema.value("tema", "Terang").toString());
 
     if (dialog.exec() != QDialog::Accepted) return;
-    if (nama.text().trimmed().isEmpty() || mataKuliah.text().trimmed().isEmpty()) {
-        QMessageBox::warning(this, "Input belum lengkap", "Nama tugas dan mata kuliah wajib diisi.");
+    if (nama.text().trimmed().isEmpty() ||
+        mataKuliah.text().trimmed().isEmpty() ||
+        dosen.text().trimmed().isEmpty()) {
+        QMessageBox::warning(this, "Input belum lengkap", "Nama tugas, mata kuliah, dan dosen pengampu wajib diisi.");
         return;
     }
 
@@ -352,6 +381,7 @@ void MainWindow::editTugasTerpilih() {
     baru.idTugas = id;
     baru.namaTugas = keString(nama.text().trimmed());
     baru.kodeMataKuliah = keString(mataKuliah.text().trimmed());
+    baru.dosenPengampu = keString(dosen.text().trimmed());
     baru.deskripsi = keString(deskripsi.toPlainText());
     baru.deadline = keString(deadline.date().toString("yyyy-MM-dd"));
     baru.prioritas = prioritas.currentIndex() + 1;
@@ -407,6 +437,7 @@ void MainWindow::tampilkanDetailTerpilih() {
         if (t.idTugas == id) {
             QString info = "Nama Tugas: " + keQString(t.namaTugas) +
                 "\nMata Kuliah: " + keQString(t.kodeMataKuliah) +
+                "\nDosen Pengampu: " + keQString(t.dosenPengampu) +
                 "\nDeskripsi: " + keQString(t.deskripsi) +
                 "\nDeadline: " + keQString(t.deadline) +
                 "\nPrioritas: " + QString::number(t.prioritas) +
