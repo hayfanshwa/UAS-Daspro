@@ -10,19 +10,25 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 add_executable(Taskly
     main.cpp
 
-    task.h
-    task.cpp
+    model/task.h
+    model/task.cpp
 
-    mainwindow.h
-    mainwindow.cpp
+    ui-cpp/konversi/konversi.h
+    ui-cpp/konversi/konversi.cpp
 
-    dashboard.cpp
-    daftartugas.cpp
-    history.cpp
-    pengaturan.cpp
+    ui-cpp/ui/mainwindow.h
+    ui-cpp/ui/mainwindow.cpp
 
-    konversi.h
-    konversi.cpp
+    ui-cpp/page/dashboard.cpp
+    ui-cpp/page/daftartugas.cpp
+    ui-cpp/page/history.cpp
+    ui-cpp/page/pengaturan.cpp
+)
+
+target_include_directories(Taskly PRIVATE
+    model
+    ui-cpp/konversi
+    ui-cpp/ui
 )
 
 target_link_libraries(Taskly PRIVATE Qt6::Widgets)
