@@ -8,7 +8,8 @@ using namespace std;
 struct Task {
     int idTugas;
     string namaTugas;
-    string kodeMataKuliah; // Diisi nama/kode mata kuliah yang dipilih
+    string kodeMataKuliah; // Mata kuliah yang dipilih dari daftar
+    string dosenPengampu;  // Dosen pengampu mata kuliah
     string deskripsi;
     string deadline;       // Format YYYY-MM-DD
     int prioritas;          // 1 = Tinggi, 2 = Sedang, 3 = Rendah
