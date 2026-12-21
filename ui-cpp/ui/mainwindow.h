@@ -58,6 +58,7 @@ private:
     void isiTabel(QTableWidget *tabel,
                   const vector<Task>& data,
                   bool history);
+    void aturStyleTabel(QTableWidget *tabel);
 
     void tambahDialog();
     void editTugasTerpilih();
