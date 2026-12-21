@@ -142,44 +142,38 @@ QWidget* MainWindow::buatDaftarTugas() {
     return w;
 }
 
+
 void MainWindow::isiTabel(QTableWidget *tabel, const vector<Task>& data, bool history) {
     tabel->setRowCount(0);
 
     for (const Task& t : data) {
         int row = tabel->rowCount();
         tabel->insertRow(row);
+
         tabel->setItem(row, 0,
             new QTableWidgetItem(QString::number(t.idTugas)));
+
         tabel->setItem(row, 1,
             new QTableWidgetItem(keQString(t.namaTugas)));
+
         tabel->setItem(row, 2,
             new QTableWidgetItem(keQString(t.kodeMataKuliah)));
-        if (tabel->columnCount() >= 7) {
-            tabel->setItem(row, 3,
-                new QTableWidgetItem(keQString(t.dosenPengampu)));
-            tabel->setItem(row, 4,
-                new QTableWidgetItem(keQString(t.deadline)));
-            tabel->setItem(row, 5,
-                new QTableWidgetItem(
-                    t.prioritas == 1 ? "Tinggi" :
-                    (t.prioritas == 2 ? "Sedang" : "Rendah")
-                ));
-            if (!history) {
-                tabel->setItem(row, 6,
-                    new QTableWidgetItem(keQString(t.status)));
-            }
-        } else {
-            tabel->setItem(row, 3,
-                new QTableWidgetItem(keQString(t.deadline)));
-            tabel->setItem(row, 4,
-                new QTableWidgetItem(
-                    t.prioritas == 1 ? "Tinggi" :
-                    (t.prioritas == 2 ? "Sedang" : "Rendah")
-                ));
-            if (!history && tabel->columnCount() > 5) {
-                tabel->setItem(row, 5,
-                    new QTableWidgetItem(keQString(t.status)));
-            }
+
+        tabel->setItem(row, 3,
+            new QTableWidgetItem(keQString(t.dosenPengampu)));
+
+        tabel->setItem(row, 4,
+            new QTableWidgetItem(keQString(t.deadline)));
+
+        tabel->setItem(row, 5,
+            new QTableWidgetItem(
+                t.prioritas == 1 ? "Tinggi" :
+                (t.prioritas == 2 ? "Sedang" : "Rendah")
+            ));
+
+        if (!history) {
+            tabel->setItem(row, 6,
+                new QTableWidgetItem(keQString(t.status)));
         }
     }
 }
