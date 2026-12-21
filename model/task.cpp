@@ -5,7 +5,7 @@
 
 using namespace std;
 
-static string hurufKecil(string teks) {
+string hurufKecil(string teks) {
     for (char& huruf : teks) {
         huruf = static_cast<char>(tolower(static_cast<unsigned char>(huruf)));
     }
@@ -39,6 +39,7 @@ bool editTugas(vector<Task>& daftarTugas, int idTugas, const Task& dataBaru) {
         if (tugas.idTugas == idTugas) {
             tugas.namaTugas = dataBaru.namaTugas;
             tugas.kodeMataKuliah = dataBaru.kodeMataKuliah;
+            tugas.dosenPengampu = dataBaru.dosenPengampu;
             tugas.deskripsi = dataBaru.deskripsi;
             tugas.deadline = dataBaru.deadline;
             tugas.prioritas = dataBaru.prioritas;
@@ -153,7 +154,7 @@ void hitungRingkasan(const vector<Task>& daftarTugas) {
 
 
 // Membungkus nilai CSV agar koma dan tanda kutip tetap aman disimpan.
-static string amankanCSV(const string& nilai) {
+string amankanCSV(const string& nilai) {
     string hasil = "\"";
     for (char c : nilai) {
         if (c == '"') hasil += "\"\"";
@@ -163,7 +164,7 @@ static string amankanCSV(const string& nilai) {
     return hasil;
 }
 
-static vector<string> pecahCSV(const string& baris) {
+vector<string> pecahCSV(const string& baris) {
     vector<string> hasil;
     string nilai;
     bool dalamKutip = false;
@@ -192,11 +193,12 @@ void simpanData(const vector<Task>& daftarTugas, const string& namaFile) {
     ofstream file(namaFile);
     if (!file.is_open()) return;
 
-    file << "idTugas,namaTugas,mataKuliah,deskripsi,deadline,prioritas,status\n";
+    file << "idTugas,namaTugas,mataKuliah,dosenPengampu,deskripsi,deadline,prioritas,status\n";
     for (const Task& t : daftarTugas) {
         file << t.idTugas << ","
              << amankanCSV(t.namaTugas) << ","
              << amankanCSV(t.kodeMataKuliah) << ","
+             << amankanCSV(t.dosenPengampu) << ","
              << amankanCSV(t.deskripsi) << ","
              << amankanCSV(t.deadline) << ","
              << t.prioritas << ","
@@ -223,10 +225,20 @@ void bacaData(vector<Task>& daftarTugas, const string& namaFile) {
             t.idTugas = stoi(kolom[0]);
             t.namaTugas = kolom[1];
             t.kodeMataKuliah = kolom[2];
-            t.deskripsi = kolom[3];
-            t.deadline = kolom[4];
-            t.prioritas = stoi(kolom[5]);
-            t.status = kolom[6];
+            if (kolom.size() >= 8) {
+                t.dosenPengampu = kolom[3];
+                t.deskripsi = kolom[4];
+                t.deadline = kolom[5];
+                t.prioritas = stoi(kolom[6]);
+                t.status = kolom[7];
+            } else {
+                // Kompatibilitas dengan file CSV versi sebelumnya.
+                t.dosenPengampu = "";
+                t.deskripsi = kolom[3];
+                t.deadline = kolom[4];
+                t.prioritas = stoi(kolom[5]);
+                t.status = kolom[6];
+            }
             daftarTugas.push_back(t);
         } catch (...) {
             // Baris dengan format tidak valid dilewati.
