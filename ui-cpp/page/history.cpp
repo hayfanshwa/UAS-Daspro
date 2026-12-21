@@ -67,6 +67,7 @@ QWidget* MainWindow::buatHistory() {
         "ID",
         "Nama Tugas",
         "Mata Kuliah",
+        "Nama Dosen",
         "Deadline",
         "Prioritas"
     });
