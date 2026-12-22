@@ -100,11 +100,12 @@ QWidget* MainWindow::buatDashboard() {
     );
     lay->addWidget(sub);
 
-    QTableWidget *tabel = new QTableWidget(0, 5);
+    QTableWidget *tabel = new QTableWidget(0, 6);
     tabel->setObjectName("tabelDashboard");
     tabel->setHorizontalHeaderLabels({
         "Nama Tugas",
         "Mata Kuliah",
+        "Nama Dosen",
         "Deadline",
         "Prioritas",
         "Status"
