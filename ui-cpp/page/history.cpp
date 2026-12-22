@@ -50,8 +50,7 @@ QWidget* MainWindow::buatHistory() {
     );
     QVBoxLayout *infoLayout = new QVBoxLayout(info);
     QLabel *keterangan = new QLabel(
-        "Di sini kamu dapat melihat kembali tugas-tugas "
-        "yang sudah berstatus Selesai."
+        "Di sini kamu dapat melihat kembali tugas-tugas yang sudah berstatus Selesai."
     );
     keterangan->setWordWrap(true);
     keterangan->setStyleSheet(
@@ -62,14 +61,13 @@ QWidget* MainWindow::buatHistory() {
     infoLayout->addWidget(keterangan);
     lay->addWidget(info);
 
-    tabelHistory = new QTableWidget(0, 6);
+    tabelHistory = new QTableWidget(0, 5);
     tabelHistory->setHorizontalHeaderLabels({
         "ID",
         "Nama Tugas",
         "Mata Kuliah",
         "Nama Dosen",
-        "Deadline",
-        "Prioritas"
+        "Deadline"
     });
     tabelHistory->setMinimumHeight(250);
     aturStyleTabel(tabelHistory);
