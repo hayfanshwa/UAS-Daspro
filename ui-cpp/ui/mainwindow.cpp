@@ -11,6 +11,7 @@
 #include <QAbstractItemView>
 #include <QSettings>
 #include <QTimer>
+#include <QDate>
 
 QPushButton* buatTombolMenu(const QString& teks, const QString& styleMenu,
                             bool menuAktif) {
@@ -60,13 +61,15 @@ void MainWindow::aturStyleTabel(QTableWidget *tabel) {
 
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent) {
+
     setWindowTitle("Taskly - Smart Student Task Manager");
     resize(1100, 700);
 
     bacaData(daftarTugas, namaFile.toStdString());
+
     for (const Task& t : daftarTugas)
         idBerikutnya = qMax(idBerikutnya, t.idTugas + 1);
-    
+
     perbaruiPrioritasOtomatis();
 
     buatTampilan();
@@ -227,19 +230,28 @@ void MainWindow::refreshSemua() {
 
     if (halaman && halaman->count() > 0) {
         QTableWidget *dash = halaman->widget(0)->findChild<QTableWidget*>("tabelDashboard");
+
         if (dash) {
             vector<Task> urut = daftarTugas;
             urutkanTugas(urut, 1);
-            if (urut.size() > 5) urut.resize(5);
+
+            if (urut.size() > 5)
+                urut.resize(5);
+
             dash->setRowCount(0);
+
             for (const Task& t : urut) {
                 int r = dash->rowCount();
                 dash->insertRow(r);
                 dash->setItem(r, 0, new QTableWidgetItem(keQString(t.namaTugas)));
                 dash->setItem(r, 1, new QTableWidgetItem(keQString(t.kodeMataKuliah)));
-                dash->setItem(r, 2, new QTableWidgetItem(keQString(t.deadline)));
-                dash->setItem(r, 3, new QTableWidgetItem(t.prioritas == 1 ? "Tinggi" : (t.prioritas == 2 ? "Sedang" : "Rendah")));
-                dash->setItem(r, 4, new QTableWidgetItem(keQString(t.status)));
+                dash->setItem(r, 2, new QTableWidgetItem(keQString(t.dosenPengampu)));
+                dash->setItem(r, 3, new QTableWidgetItem(keQString(t.deadline)));
+                dash->setItem(r, 4, new QTableWidgetItem(
+                                        t.prioritas == 1 ? "Tinggi" :
+                                            (t.prioritas == 2 ? "Sedang" : "Rendah")
+                                        ));
+                dash->setItem(r, 5, new QTableWidgetItem(keQString(t.status)));
             }
         }
     }
@@ -248,3 +260,4 @@ void MainWindow::refreshSemua() {
 void MainWindow::simpan() {
     simpanData(daftarTugas, namaFile.toStdString());
 }
+
